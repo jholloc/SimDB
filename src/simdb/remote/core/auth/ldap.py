@@ -1,12 +1,14 @@
-from typing import Optional
+from typing import Optional, final
+
 from flask import Request
 
 from ....config import Config
 from ._authenticator import Authenticator
-from ._user import User
 from ._exceptions import AuthenticationError
+from ._user import User
 
 
+@final
 class LdapAuthenticator(Authenticator):
     """
     Authenticator for authenticating using an LDAP server.
@@ -22,9 +24,10 @@ class LdapAuthenticator(Authenticator):
 
     Name = "LDAP"
 
-    def authenticate(
-        self, config: Config, request: Request
-    ) -> Optional[User]:
+    def __init__(self, config: Config) -> None:
+        super().__init__()
+
+    def authenticate(self, config: Config, request: Request) -> Optional[User]:
         import ldap
 
         ldap_host = config.get_option("authentication.ldap_server")

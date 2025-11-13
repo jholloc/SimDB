@@ -1,4 +1,6 @@
-from collections import namedtuple
+from typing import NamedTuple
 
 
-User = namedtuple("User", ("name", "email"))
+class User(NamedTuple):
+    name: str
+    email: str

@@ -103,7 +103,7 @@ Options for the server configuration are:
 
 | Section        | Option         | Required | Description                                                                                                                                                                                                                                        |
 |----------------|----------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| authentication | type           | yes      | Name of the authentication method used by the server to authenticate users - current options are [ActiveDirectory, LDAP, None]. See sections below for details of extra options required for the Active Directory and LDAP authentication options. |
+| authentication | type           | yes      | Name of the authentication method used by the server to authenticate users - current options are [ActiveDirectory, LDAP, OAuth2, None]. See sections below for details of extra options required for the Active Directory, LDAP and OAuth2 authentication options. |
 | authentication | firewall_auth  | no       | Flag [True, False] to specify that the server is being run behind a firewall and that the authentication should be read from the firewall headers.                                                                                                 |
 | authentication | firewall_user  | no       | Name of the firewall header to use for the user name. Required if firewall_auth is True.                                                                                                                                                           |
 | authentication | firewall_email | no       | Name of the firewall header to use for the user's email. Required if firewall_auth is True.                                                                                                                                                        |
@@ -128,6 +128,13 @@ Options for the server configuration are:
 | authentication | ldap_query_filter   | yes      | Query filter used to find the user - this can contain {username} which will be replaced by the username of the user attempting to authenticate, i.e. "(uid={username})". |
 | authentication | ldap_query_uid      | no       | Name of the user parameter in the LDAP search query - defaults to 'uid'.                                                                                                 |
 | authentication | ldap_query_mail     | no       | Name of the email parameter in the LDAP search query - defaults to 'mail'.                                                                                               |
+
+### OAuth2 authentication options
+
+| Section        | Option            | Required | Description                                                   |
+|----------------|-------------------|----------|---------------------------------------------------------------|
+| authentication | oauth2_issuer_url | yes      | URL of the OAuth2 provider.                                   |
+| authentication | oauth2_client_id  | yes      | Client ID for the OAuth2 provider.                            |
 
 ### Caching options
 

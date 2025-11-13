@@ -1,10 +1,11 @@
 import abc
-from typing import Optional, Dict, Type
+from typing import Dict, Optional, Type
+
 from flask import Request
 
 from ....config import Config
-from ._user import User
 from ._exceptions import AuthenticationError
+from ._user import User
 
 
 class Authenticator(abc.ABC):
@@ -17,7 +18,9 @@ class Authenticator(abc.ABC):
 
     @abc.abstractmethod
     def authenticate(
-        self, config: Config, request: Request,
+        self,
+        config: Config,
+        request: Request,
     ) -> Optional[User]:
         """
         Authenticate the user using parameters passed in the current request - i.e. username/password passed as part of
@@ -33,7 +36,7 @@ class Authenticator(abc.ABC):
         ...
 
     @classmethod
-    def get(cls, name: str) -> "Authenticator":
+    def get(cls, name: str, config: Config) -> "Authenticator":
         """
         Find an authenticator subclass for the given name and return an object of that class.
 
@@ -41,7 +44,8 @@ class Authenticator(abc.ABC):
         :return: An instance of an Authenticator subclass.
         """
         try:
-            return Authenticator.__new__(cls.Authenticators[name.lower()])
+            AuthClass = cls.Authenticators[name.lower()]
+            return AuthClass(config)
         except KeyError:
             raise AuthenticationError(
                 f"Unknown authenticator {name} selected in configuration"

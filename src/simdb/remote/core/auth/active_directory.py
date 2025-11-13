@@ -1,4 +1,5 @@
-from typing import Optional
+from typing import Optional, final
+
 from flask import Request
 
 from ....config import Config
@@ -6,6 +7,7 @@ from ._authenticator import Authenticator
 from ._user import User
 
 
+@final
 class ActiveDirectoryAuthenticator(Authenticator):
     """
     Authenticator for authenticating using an LDAP server.
@@ -18,9 +20,10 @@ class ActiveDirectoryAuthenticator(Authenticator):
 
     Name = "ActiveDirectory"
 
-    def authenticate(
-        self, config: Config, request: Request
-    ) -> Optional[User]:
+    def __init__(self, config: Config) -> None:
+        super().__init__()
+
+    def authenticate(self, config: Config, request: Request) -> Optional[User]:
         from easyad import EasyAD
 
         try:

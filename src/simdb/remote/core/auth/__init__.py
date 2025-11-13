@@ -1,29 +1,31 @@
-from flask import Response, request, Request
-from typing import Optional
 from functools import wraps
+from typing import Optional
 
-from ._user import User
-from ._exceptions import AuthenticationError
+from flask import Request, Response, request
+
+from ....config import Config
+from ..typing import current_app
 from ._authenticator import Authenticator
-
+from ._exceptions import AuthenticationError
+from ._user import User
 from .active_directory import ActiveDirectoryAuthenticator
 from .firewall import FirewallAuthenticator
 from .keycloak import KeyCloakAuthenticator
 from .ldap import LdapAuthenticator
 from .no_authentication import NoopAuthenticator
+from .oauth2 import OAuth2Authenticator
 from .token import TokenAuthenticator
-from ..typing import current_app
-from ....config import Config
 
 __all__ = [
-    User,
-    AuthenticationError,
     ActiveDirectoryAuthenticator,
+    AuthenticationError,
     FirewallAuthenticator,
     KeyCloakAuthenticator,
     LdapAuthenticator,
     NoopAuthenticator,
+    OAuth2Authenticator,
     TokenAuthenticator,
+    User,
 ]
 
 Authenticator.register(ActiveDirectoryAuthenticator)
@@ -31,6 +33,7 @@ Authenticator.register(FirewallAuthenticator)
 Authenticator.register(KeyCloakAuthenticator)
 Authenticator.register(LdapAuthenticator)
 Authenticator.register(NoopAuthenticator)
+Authenticator.register(OAuth2Authenticator)
 Authenticator.register(TokenAuthenticator)
 
 
@@ -64,36 +67,24 @@ def check_role(config: Config, user: User, role: Optional[str]) -> bool:
     return True
 
 
-def check_auth(
-    config: Config, request: Request
-) -> Optional[User]:
+def check_auth(config: Config, request: Request) -> Optional[User]:
     """
     This function is called to check if a request is authenticated.
     """
     auth = request.authorization
     username = auth.username if auth is not None else None
     password = auth.password if auth is not None else None
-    if username == "admin":
-        if password == config.get_option("server.admin_password"):
-            return User("admin", None)
-        else:
-            raise AuthenticationError(f"Authentication failed for user {username}")
 
-    authentication_types = config.get_string_option("authentication.type").lower().split(",")
-    if 'token' not in authentication_types:
-        authentication_types = ['token'] + authentication_types
+    if username == "admin" and password == config.get_option("server.admin_password"):
+        return User("admin", None)
 
+    authentication_types = config.get_option("authentication.type").split(",")
+    # authentication_types = ['token'] + authentication_types
     for authentication_type in authentication_types:
         authenticator = Authenticator.get(authentication_type)
-        try:
-            user = authenticator.authenticate(config, request)
-            if user is not None:
-                return user
-        except AuthenticationError:
-            AuthenticationError(
-                f"Authentication failed for user {username} using {authentication_type} authenticator."
-            )
-            ...
+        user = authenticator.authenticate(config, request)
+        if user is not None:
+            return user
 
     return None
 
